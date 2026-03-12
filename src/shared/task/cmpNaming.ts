@@ -1,6 +1,13 @@
 import path from 'path';
 import type { CmpExecutionEvidence } from './cmpEvidence';
 
+export interface CmpTaskNamingInput {
+  branchType?: string | null;
+  workItemId?: number | string | null;
+  shortName?: string | null;
+  repoName?: string | null;
+}
+
 export interface CmpNamingMetadata {
   branchType?: string | null;
   workItemId?: number | string | null;
@@ -65,6 +72,32 @@ function resolveCmpBranchLeaf(taskName: string, cmp: CmpNamingMetadata): string 
   }
 
   return `${workItemId}-${finalSlug}`;
+}
+
+export function buildCmpBranchName(input: CmpTaskNamingInput): string {
+  const branchType = slugifySegment(input.branchType || 'feature') || 'feature';
+  const cmpLeaf =
+    resolveCmpBranchLeaf(input.shortName || 'task', {
+      branchType,
+      workItemId: input.workItemId,
+      shortName: input.shortName,
+    }) || 'task';
+
+  return `${branchType}/${cmpLeaf}`;
+}
+
+export function buildCmpWorktreeRelativePath(input: CmpTaskNamingInput): string {
+  const branchType = slugifySegment(input.branchType || 'feature') || 'feature';
+  const repoName = slugifySegment(input.repoName || 'repo') || 'repo';
+  const cmpLeaf =
+    resolveCmpBranchLeaf(input.shortName || 'task', {
+      branchType,
+      workItemId: input.workItemId,
+      shortName: input.shortName,
+      repository: repoName,
+    }) || 'task';
+
+  return path.posix.join('_worktrees', repoName, branchType, cmpLeaf);
 }
 
 export function buildWorktreeNaming(input: WorktreeNamingInput): WorktreeNamingResult {
