@@ -19,8 +19,8 @@ export interface AdoFlowProjectConfig {
 export interface AdoFlowCommandSpec {
   command: AdoFlowCommand;
   args: string[];
-  cwd?: string;
   timeoutMs: number;
+  cwd?: string;
 }
 
 export interface AdoFlowPriorityArgs extends AdoFlowProjectConfig {
@@ -140,8 +140,18 @@ export interface AdoFlowDesignSyncResult {
   specRef?: string | null;
 }
 
+export type AdoFlowErrorKind =
+  | 'auth_error'
+  | 'command_not_found'
+  | 'invalid_json'
+  | 'timeout'
+  | 'ado_validation_error'
+  | 'ado_conflict'
+  | 'unknown_error';
+
 export interface AdoFlowError {
   command: AdoFlowCommand;
+  kind: AdoFlowErrorKind;
   message: string;
   stderr?: string | null;
   stdout?: string | null;

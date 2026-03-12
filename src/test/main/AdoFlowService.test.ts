@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
-import { adoflowService } from '../../main/services/AdoFlowService';
+import { describe, expect, it, vi } from 'vitest';
+import { AdoFlowService } from '../../main/services/AdoFlowService';
 
 describe('AdoFlowService', () => {
   it('builds a task-lock spec with PAT file arguments and lock parameters', () => {
-    const spec = adoflowService.buildTaskLockSpec({
+    const service = new AdoFlowService('D:/project/CMP/tools/AdoFlow/AdoFlow.csproj');
+    const spec = service.buildTaskLockSpec({
       org: 'https://dev.azure.com/example',
       project: 'CMPSpec',
       patFile: 'C:/secrets/pat.txt',
@@ -39,39 +40,79 @@ describe('AdoFlowService', () => {
     ]);
   });
 
-  it('builds a pull request spec with repeated description lines', () => {
-    const spec = adoflowService.buildPullRequestSpec({
+  it('returns parsed JSON on successful command execution', async () => {
+    const execRunner = vi.fn().mockResolvedValue({
+      stdout: JSON.stringify({ backlogItemType: 'User Story', top: 5, items: [] }),
+      stderr: '',
+    });
+    const service = new AdoFlowService('D:/project/CMP/tools/AdoFlow/AdoFlow.csproj', execRunner);
+
+    const result = await service.priority({
+      org: 'https://dev.azure.com/example',
+      project: 'CMPSpec',
+      top: 5,
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.data).toEqual({ backlogItemType: 'User Story', top: 5, items: [] });
+  });
+
+  it('normalizes invalid JSON into invalid_json errors', async () => {
+    const execRunner = vi.fn().mockResolvedValue({
+      stdout: 'not-json',
+      stderr: '',
+    });
+    const service = new AdoFlowService('D:/project/CMP/tools/AdoFlow/AdoFlow.csproj', execRunner);
+
+    const result = await service.priority({
+      org: 'https://dev.azure.com/example',
+      project: 'CMPSpec',
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.error?.kind).toBe('invalid_json');
+  });
+
+  it('normalizes task lock conflicts into ado_conflict errors', async () => {
+    const execRunner = vi.fn().mockRejectedValue({
+      message: 'Task already locked by another agent: codex|feature/x',
+      stderr: 'Task already locked by another agent: codex|feature/x',
+      stdout: '',
+      code: 1,
+    });
+    const service = new AdoFlowService('D:/project/CMP/tools/AdoFlow/AdoFlow.csproj', execRunner);
+
+    const result = await service.taskLock({
+      org: 'https://dev.azure.com/example',
+      project: 'CMPSpec',
+      taskId: 68,
+      agentId: 'codex',
+      branch: 'feature/68-adoflow-command-runner',
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.error?.kind).toBe('ado_conflict');
+  });
+
+  it('normalizes timeouts into timeout errors', async () => {
+    const execRunner = vi.fn().mockRejectedValue({
+      message: 'Command timed out',
+      killed: true,
+      signal: 'SIGTERM',
+      stderr: '',
+      stdout: '',
+    });
+    const service = new AdoFlowService('D:/project/CMP/tools/AdoFlow/AdoFlow.csproj', execRunner);
+
+    const result = await service.link({
       org: 'https://dev.azure.com/example',
       project: 'CMPSpec',
       repo: 'CMP Spec KIT',
-      prTitle: 'feature: wi66 contract',
-      sourceBranch: 'feature/66-cmp-task-metadata-contract',
-      targetBranch: 'master',
-      prDescriptionLines: ['Summary', '- add CMP metadata contract'],
-      dryRun: true,
+      prId: 12,
+      workItemIds: [66, 67],
     });
 
-    expect(spec.command).toBe('pr');
-    expect(spec.timeoutMs).toBe(60_000);
-    expect(spec.args).toEqual([
-      'pr',
-      '--repo',
-      'CMP Spec KIT',
-      '--org',
-      'https://dev.azure.com/example',
-      '--project',
-      'CMPSpec',
-      '--pr-title',
-      'feature: wi66 contract',
-      '--source-branch',
-      'feature/66-cmp-task-metadata-contract',
-      '--target-branch',
-      'master',
-      '--pr-description',
-      'Summary',
-      '--pr-description',
-      '- add CMP metadata contract',
-      '--dry-run',
-    ]);
+    expect(result.success).toBe(false);
+    expect(result.error?.kind).toBe('timeout');
   });
 });
