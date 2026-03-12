@@ -4,6 +4,7 @@ import type { AgentEvent } from '../../shared/agentEvents';
 import type { AutoMergeRequest } from '../lib/prStatus';
 import type { DiffPayload } from '../../shared/diff/types';
 import type { GitIndexUpdateArgs } from '../../shared/git/types';
+import type { CmpTaskNamingInput } from '../../shared/task/cmpNaming';
 
 type ProjectSettingsPayload = {
   projectId: string;
@@ -165,6 +166,7 @@ declare global {
         taskName: string;
         projectId: string;
         baseRef?: string;
+        cmpNaming?: CmpTaskNamingInput;
       }) => Promise<{ success: boolean; worktree?: any; error?: string }>;
       worktreeList: (args: {
         projectPath: string;
@@ -1330,6 +1332,7 @@ export interface ElectronAPI {
     taskName: string;
     projectId: string;
     baseRef?: string;
+    cmpNaming?: CmpTaskNamingInput;
   }) => Promise<{ success: boolean; worktree?: any; error?: string }>;
   worktreeList: (args: {
     projectPath: string;

@@ -7,6 +7,11 @@ import crypto from 'crypto';
 import { projectSettingsService } from './ProjectSettingsService';
 import { minimatch } from 'minimatch';
 import { errorTracking } from '../errorTracking';
+import {
+  buildCmpBranchName,
+  buildCmpWorktreeRelativePath,
+  type CmpTaskNamingInput,
+} from '../../shared/task/cmpNaming';
 
 type BaseRefInfo = { remote: string; branch: string; fullRef: string };
 
@@ -60,6 +65,30 @@ interface EmdashConfig {
 
 export class WorktreeService {
   private worktrees = new Map<string, WorktreeInfo>();
+
+  private resolveCmpNaming(projectPath: string, cmpNaming?: CmpTaskNamingInput) {
+    if (!cmpNaming) {
+      return null;
+    }
+
+    const repoName = cmpNaming.repoName || path.basename(projectPath);
+    const branchName = this.sanitizeBranchName(
+      buildCmpBranchName({
+        ...cmpNaming,
+        repoName,
+      })
+    );
+    const relativePath = buildCmpWorktreeRelativePath({
+      ...cmpNaming,
+      repoName,
+    });
+    const worktreePath = path.resolve(projectPath, '..', ...relativePath.split('/'));
+
+    return {
+      branchName,
+      worktreePath,
+    };
+  }
 
   private async cleanupWorktreeDirectory(pathToRemove: string, projectPath: string): Promise<void> {
     if (!fs.existsSync(pathToRemove)) {
@@ -180,7 +209,8 @@ export class WorktreeService {
     projectPath: string,
     taskName: string,
     projectId: string,
-    baseRef?: string
+    baseRef?: string,
+    options?: { cmpNaming?: CmpTaskNamingInput }
   ): Promise<WorktreeInfo> {
     // Declare variables outside try block for access in catch block
     let branchName: string | undefined;
@@ -191,9 +221,12 @@ export class WorktreeService {
     try {
       const { getAppSettings } = await import('../settings');
       const settings = getAppSettings();
+      const cmpTarget = this.resolveCmpNaming(projectPath, options?.cmpNaming);
       const prefix = settings?.repository?.branchPrefix || 'emdash';
-      branchName = this.sanitizeBranchName(`${prefix}/${sluggedName}-${hash}`);
-      worktreePath = path.join(projectPath, '..', `worktrees/${sluggedName}-${hash}`);
+      branchName =
+        cmpTarget?.branchName || this.sanitizeBranchName(`${prefix}/${sluggedName}-${hash}`);
+      worktreePath =
+        cmpTarget?.worktreePath || path.join(projectPath, '..', `worktrees/${sluggedName}-${hash}`);
       const worktreeId = this.stableIdFromPath(worktreePath);
 
       log.info(`Creating worktree: ${branchName} -> ${worktreePath}`);

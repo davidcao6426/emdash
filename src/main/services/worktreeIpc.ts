@@ -14,6 +14,7 @@ import {
   isRemoteProject,
   resolveRemoteProjectForWorktreePath,
 } from '../utils/remoteProjectResolver';
+import type { CmpTaskNamingInput } from '../../shared/task/cmpNaming';
 
 const remoteGitService = new RemoteGitService(sshService);
 
@@ -56,6 +57,7 @@ export function registerWorktreeIpc(): void {
         taskName: string;
         projectId: string;
         baseRef?: string;
+        cmpNaming?: CmpTaskNamingInput;
       }
     ) => {
       try {
@@ -92,7 +94,8 @@ export function registerWorktreeIpc(): void {
           args.projectPath,
           args.taskName,
           args.projectId,
-          args.baseRef
+          args.baseRef,
+          { cmpNaming: args.cmpNaming }
         );
         return { success: true, worktree };
       } catch (error) {
