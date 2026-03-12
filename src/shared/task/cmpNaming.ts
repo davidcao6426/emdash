@@ -1,4 +1,5 @@
 import path from 'path';
+import type { CmpExecutionEvidence } from './cmpEvidence';
 
 export interface CmpNamingMetadata {
   branchType?: string | null;
@@ -12,6 +13,7 @@ export interface CmpNamingMetadata {
   targetBranch?: string | null;
   branchName?: string | null;
   agentLock?: string | null;
+  evidence?: CmpExecutionEvidence | null;
 }
 
 export interface WorktreeNamingMetadata {
