@@ -4,7 +4,6 @@ import { readMigrationFiles } from 'drizzle-orm/migrator';
 import { resolveDatabasePath, resolveMigrationsPath } from '../db/path';
 import { getDrizzleClient } from '../db/drizzleClient';
 import { errorTracking } from '../errorTracking';
-import type { TaskMetadataWithCmp } from '@shared/task/cmp';
 import {
   projects as projectsTable,
   tasks as tasksTable,
@@ -49,7 +48,7 @@ export interface Task {
   path: string;
   status: 'active' | 'idle' | 'running';
   agentId?: string | null;
-  metadata?: ({ [key: string]: any } & TaskMetadataWithCmp) | null;
+  metadata?: any;
   useWorktree?: boolean;
   archivedAt?: string | null;
   createdAt: string;
@@ -898,16 +897,13 @@ export class DatabaseService {
     };
   }
 
-  private parseTaskMetadata(
-    serialized: string,
-    taskId: string
-  ): ({ [key: string]: any } & TaskMetadataWithCmp) | null {
+  private parseTaskMetadata(serialized: string, taskId: string): Task['metadata'] {
     try {
       const parsed = JSON.parse(serialized);
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      if (!parsed || typeof parsed !== 'object') {
         return null;
       }
-      return parsed as { [key: string]: any } & TaskMetadataWithCmp;
+      return parsed as Task['metadata'];
     } catch (error) {
       console.warn(`Failed to parse task metadata for ${taskId}`, error);
       return null;

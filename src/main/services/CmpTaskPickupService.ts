@@ -71,8 +71,14 @@ export class CmpTaskPickupService {
     const cmpMetadata: CmpNamingMetadata = {
       branchType: cleanLine(input.branchType) || 'feature',
       workItemId: taskContext.task.id,
+      parentBacklogId: taskContext.task.parentBacklogId,
       shortName: cleanLine(taskContext.task.title) || `task-${taskContext.task.id}`,
       repository: cleanLine(taskContext.task.repo) || 'repo',
+      bucket: cleanLine(taskContext.task.bucket),
+      specRef: cleanLine(taskContext.task.specRef),
+      sourceBranch: cleanLine(taskContext.task.sourceBranch),
+      targetBranch: cleanLine(input.targetBranch),
+      agentLock: cleanLine(taskContext.task.agentLock),
     };
 
     const naming = buildWorktreeNaming({
@@ -120,7 +126,10 @@ export class CmpTaskPickupService {
 
     const bootstrap: CmpTaskPickupBootstrap = {
       taskContext,
-      cmpMetadata,
+      cmpMetadata: {
+        ...cmpMetadata,
+        branchName: naming.branchName,
+      },
       branchName: naming.branchName,
       initialPrompt: prompt,
       lock: lockResult.data,

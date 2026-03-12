@@ -13,6 +13,7 @@ export interface CreateTaskParams {
   project: Project;
   taskName: string;
   initialPrompt?: string;
+  cmpMetadata?: TaskMetadata['cmp'] | null;
   agentRuns: AgentRun[];
   linkedLinearIssue: LinearIssueSummary | null;
   linkedGithubIssue: GitHubIssueSummary | null;
@@ -293,6 +294,7 @@ export async function createTask(params: CreateTaskParams): Promise<CreateTaskRe
     project,
     taskName,
     initialPrompt,
+    cmpMetadata,
     agentRuns,
     linkedLinearIssue,
     linkedGithubIssue,
@@ -365,6 +367,7 @@ export async function createTask(params: CreateTaskParams): Promise<CreateTaskRe
     linkedPlainThread ||
     linkedGitlabIssue ||
     linkedForgejoIssue ||
+    cmpMetadata ||
     preparedPrompt ||
     autoApprove ||
     nameGenerated
@@ -375,6 +378,7 @@ export async function createTask(params: CreateTaskParams): Promise<CreateTaskRe
           plainThread: linkedPlainThread ?? null,
           gitlabIssue: linkedGitlabIssue ?? null,
           forgejoIssue: linkedForgejoIssue ?? null,
+          cmp: cmpMetadata ?? null,
           initialPrompt: preparedPrompt ?? null,
           autoApprove: autoApprove ?? null,
           nameGenerated: nameGenerated ?? null,
@@ -415,6 +419,7 @@ export async function createTask(params: CreateTaskParams): Promise<CreateTaskRe
               taskName: variantName,
               projectId: project.id,
               baseRef,
+              metadata: taskMetadata,
             });
             if (!worktreeResult?.success || !worktreeResult.worktree) {
               throw new Error(
@@ -568,6 +573,7 @@ export async function createTask(params: CreateTaskParams): Promise<CreateTaskRe
         taskName,
         projectId: project.id,
         baseRef,
+        metadata: taskMetadata,
       });
       if (!worktreeResult.success) {
         throw new Error(worktreeResult.error || 'Failed to create worktree');

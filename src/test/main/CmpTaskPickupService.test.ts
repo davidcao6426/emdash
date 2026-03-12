@@ -78,6 +78,11 @@ describe('CmpTaskPickupService', () => {
       'feature/72-implement-azure-task-pickup-and-lock-flow-in-emdash'
     );
     expect(result.bootstrap.initialPrompt).toBe('cmp prompt');
+    expect(result.bootstrap.cmpMetadata.parentBacklogId).toBe(65);
+    expect(result.bootstrap.cmpMetadata.bucket).toBe('EXFE');
+    expect(result.bootstrap.cmpMetadata.branchName).toBe(
+      'feature/72-implement-azure-task-pickup-and-lock-flow-in-emdash'
+    );
     expect(createLocalTask).toHaveBeenCalledTimes(1);
   });
 

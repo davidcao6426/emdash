@@ -1,51 +1,90 @@
-export interface CmpTaskNamingInput {
-  branchType: string;
-  workItemId: number | string;
-  shortName: string;
-  repoName: string;
+import path from 'path';
+
+export interface CmpNamingMetadata {
+  branchType?: string | null;
+  workItemId?: number | string | null;
+  parentBacklogId?: number | null;
+  shortName?: string | null;
+  repository?: string | null;
+  bucket?: string | null;
+  specRef?: string | null;
+  sourceBranch?: string | null;
+  targetBranch?: string | null;
+  branchName?: string | null;
+  agentLock?: string | null;
 }
 
-const DEFAULT_BRANCH_TYPE = 'feature';
-const DEFAULT_REPO_NAME = 'repo';
-const DEFAULT_SHORT_NAME = 'task';
-const MAX_SEGMENT_LENGTH = 48;
+export interface WorktreeNamingMetadata {
+  cmp?: CmpNamingMetadata | null;
+}
 
-function sanitizeSegment(value: string, fallback: string): string {
-  const normalized = value
-    .trim()
+export interface WorktreeNamingInput {
+  projectPath: string;
+  taskName: string;
+  hash: string;
+  branchPrefix?: string | null;
+  metadata?: WorktreeNamingMetadata | null;
+}
+
+export interface WorktreeNamingResult {
+  branchName: string;
+  worktreePath: string;
+  mode: 'default' | 'cmp';
+}
+
+function slugifySegment(value: string): string {
+  return value
     .toLowerCase()
-    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/[^a-z0-9-]/g, '-')
     .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, MAX_SEGMENT_LENGTH)
     .replace(/^-|-$/g, '');
-
-  return normalized || fallback;
 }
 
-function sanitizeWorkItemId(value: number | string): string {
-  const normalized = String(value)
+function sanitizeWorkItemId(value: number | string | null | undefined): string {
+  const normalized = String(value ?? '')
     .trim()
-    .replace(/[^0-9a-zA-Z-]+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '');
-
-  return normalized || '0';
+    .replace(/[^0-9a-zA-Z-]/g, '');
+  return normalized;
 }
 
-export function buildCmpBranchName(input: CmpTaskNamingInput): string {
-  const branchType = sanitizeSegment(input.branchType, DEFAULT_BRANCH_TYPE);
-  const workItemId = sanitizeWorkItemId(input.workItemId);
-  const shortName = sanitizeSegment(input.shortName, DEFAULT_SHORT_NAME);
+function resolveCmpBranchLeaf(taskName: string, cmp: CmpNamingMetadata): string | null {
+  const workItemId = sanitizeWorkItemId(cmp.workItemId);
+  if (!workItemId) {
+    return null;
+  }
 
-  return `${branchType}/${workItemId}-${shortName}`;
+  const preferredSlug = slugifySegment(cmp.shortName || taskName) || 'task';
+  const taskSlug = slugifySegment(taskName);
+
+  let finalSlug = preferredSlug;
+  if (taskSlug && taskSlug.startsWith(`${preferredSlug}-`)) {
+    const suffix = taskSlug.slice(preferredSlug.length + 1);
+    finalSlug = suffix ? `${preferredSlug}-${suffix}` : preferredSlug;
+  }
+
+  return `${workItemId}-${finalSlug}`;
 }
 
-export function buildCmpWorktreeRelativePath(input: CmpTaskNamingInput): string {
-  const branchType = sanitizeSegment(input.branchType, DEFAULT_BRANCH_TYPE);
-  const workItemId = sanitizeWorkItemId(input.workItemId);
-  const shortName = sanitizeSegment(input.shortName, DEFAULT_SHORT_NAME);
-  const repoName = sanitizeSegment(input.repoName, DEFAULT_REPO_NAME);
+export function buildWorktreeNaming(input: WorktreeNamingInput): WorktreeNamingResult {
+  const sluggedTaskName = slugifySegment(input.taskName) || 'task';
+  const cmp = input.metadata?.cmp;
+  const cmpLeaf = cmp ? resolveCmpBranchLeaf(input.taskName, cmp) : null;
 
-  return `_worktrees/${repoName}/${branchType}/${workItemId}-${shortName}`;
+  if (cmp && cmpLeaf) {
+    const branchType = slugifySegment(cmp.branchType || input.branchPrefix || 'feature') || 'feature';
+    const repository = slugifySegment(cmp.repository || path.basename(input.projectPath)) || 'repo';
+    return {
+      branchName: `${branchType}/${cmpLeaf}`,
+      worktreePath: path.join(input.projectPath, '..', '_worktrees', repository, branchType, cmpLeaf),
+      mode: 'cmp',
+    };
+  }
+
+  const prefix = slugifySegment(input.branchPrefix || 'emdash') || 'emdash';
+  const fallbackLeaf = `${sluggedTaskName}-${input.hash}`;
+  return {
+    branchName: `${prefix}/${fallbackLeaf}`,
+    worktreePath: path.join(input.projectPath, '..', `worktrees/${fallbackLeaf}`),
+    mode: 'default',
+  };
 }
