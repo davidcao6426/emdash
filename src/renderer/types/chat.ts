@@ -5,6 +5,7 @@ import { type JiraIssueSummary } from './jira';
 import { type PlainThreadSummary } from './plain';
 import { type GitLabIssueSummary } from './gitlab';
 import { type ForgejoIssueSummary } from './forgejo';
+import type { CmpTaskMetadata } from '@shared/task/cmp';
 
 /** Per-agent run configuration for task creation */
 export interface AgentRun {
@@ -19,6 +20,7 @@ export interface GitHubIssueLink {
 }
 
 export interface TaskMetadata {
+  cmp?: CmpTaskMetadata | null;
   linearIssue?: LinearIssueSummary | null;
   githubIssue?: GitHubIssueSummary | null;
   jiraIssue?: JiraIssueSummary | null;
