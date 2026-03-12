@@ -27,6 +27,7 @@ import { ipcMain } from 'electron';
 import { registerGitlabIpc } from './gitlabIpc';
 import { registerPlainIpc } from './plainIpc';
 import { registerForgejoIpc } from './forgejoIpc';
+import { registerCmpTaskIpc } from './cmpTaskIpc';
 
 export const rpcRouter = createRPCRouter({
   db: databaseController,
@@ -68,4 +69,5 @@ export function registerAllIpc() {
   registerGitlabIpc();
   registerPlainIpc();
   registerForgejoIpc();
+  registerCmpTaskIpc();
 }

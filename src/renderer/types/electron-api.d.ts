@@ -243,6 +243,24 @@ declare global {
         projectPath?: string;
         isRemote?: boolean;
       }) => Promise<{ success: boolean; error?: string }>;
+      cmpPickupTask: (args: {
+        org: string;
+        project: string;
+        patFile?: string | null;
+        patFileKey?: string | null;
+        patFileIndex?: number | null;
+        projectPath: string;
+        taskId: number;
+        agentId: string;
+        policyPromptPath?: string | null;
+        targetBranch?: string | null;
+        branchType?: string | null;
+        additionalInstructions?: string | null;
+        validationExpectations?: string[] | null;
+        inProgressState?: string | null;
+        specFile?: string | null;
+        maxSuggestedTasks?: number;
+      }) => Promise<{ success: boolean; bootstrap?: any; error?: string }>;
 
       // Lifecycle scripts
       lifecycleGetScript: (args: {
@@ -1405,6 +1423,24 @@ export interface ElectronAPI {
     projectPath?: string;
     isRemote?: boolean;
   }) => Promise<{ success: boolean; error?: string }>;
+  cmpPickupTask: (args: {
+    org: string;
+    project: string;
+    patFile?: string | null;
+    patFileKey?: string | null;
+    patFileIndex?: number | null;
+    projectPath: string;
+    taskId: number;
+    agentId: string;
+    policyPromptPath?: string | null;
+    targetBranch?: string | null;
+    branchType?: string | null;
+    additionalInstructions?: string | null;
+    validationExpectations?: string[] | null;
+    inProgressState?: string | null;
+    specFile?: string | null;
+    maxSuggestedTasks?: number;
+  }) => Promise<{ success: boolean; bootstrap?: any; error?: string }>;
 
   // Lifecycle scripts
   lifecycleGetScript: (args: {

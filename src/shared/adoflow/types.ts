@@ -1,6 +1,7 @@
 export type AdoFlowCommand =
   | 'priority'
   | 'breakdown'
+  | 'task-context'
   | 'task-lock'
   | 'pr'
   | 'link'
@@ -69,6 +70,31 @@ export interface AdoFlowBreakdownResult {
   existingTasks: AdoFlowExistingTask[];
   suggestedTaskSummaries: string[];
   specExcerpt?: string;
+}
+
+export interface AdoFlowTaskContextArgs extends Omit<AdoFlowProjectConfig, 'repo'> {
+  taskId: number;
+  specFile?: string | null;
+  maxSuggestedTasks?: number;
+}
+
+export interface AdoFlowTaskContextTask {
+  id: number;
+  title: string;
+  state: string;
+  description?: string | null;
+  parentBacklogId: number;
+  agentLock?: string | null;
+  specRef?: string | null;
+  bucket?: string | null;
+  repo?: string | null;
+  sourceBranch?: string | null;
+  tags?: string | null;
+}
+
+export interface AdoFlowTaskContextResult {
+  task: AdoFlowTaskContextTask;
+  breakdown: AdoFlowBreakdownResult;
 }
 
 export interface AdoFlowTaskLockArgs extends Omit<AdoFlowProjectConfig, 'repo'> {

@@ -40,6 +40,38 @@ describe('AdoFlowService', () => {
     ]);
   });
 
+  it('builds a task-context spec for task pickup bootstrap', () => {
+    const service = new AdoFlowService('D:/project/CMP/tools/AdoFlow/AdoFlow.csproj');
+    const spec = service.buildTaskContextSpec({
+      org: 'https://dev.azure.com/example',
+      project: 'CMPSpec',
+      patFile: 'C:/secrets/pat.txt',
+      patFileKey: 'ADO_PAT',
+      taskId: 72,
+      specFile: 'D:/project/CMP/docs/spec.md',
+      maxSuggestedTasks: 7,
+    });
+
+    expect(spec.command).toBe('task-context');
+    expect(spec.args).toEqual([
+      'task-context',
+      '--task-id',
+      '72',
+      '--org',
+      'https://dev.azure.com/example',
+      '--project',
+      'CMPSpec',
+      '--pat-file',
+      'C:/secrets/pat.txt',
+      '--pat-file-key',
+      'ADO_PAT',
+      '--spec-file',
+      'D:/project/CMP/docs/spec.md',
+      '--max-suggested-tasks',
+      '7',
+    ]);
+  });
+
   it('returns parsed JSON on successful command execution', async () => {
     const execRunner = vi.fn().mockResolvedValue({
       stdout: JSON.stringify({ backlogItemType: 'User Story', top: 5, items: [] }),

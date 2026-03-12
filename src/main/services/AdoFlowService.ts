@@ -22,6 +22,8 @@ import type {
   AdoFlowPullRequestResult,
   AdoFlowTaskLockArgs,
   AdoFlowTaskLockResult,
+  AdoFlowTaskContextArgs,
+  AdoFlowTaskContextResult,
 } from '@shared/adoflow/types';
 
 const execFileAsync = promisify(execFile);
@@ -94,6 +96,18 @@ export class AdoFlowService {
     return { command: 'task-lock', args, timeoutMs: DEFAULT_TIMEOUT_MS };
   }
 
+  buildTaskContextSpec(request: AdoFlowTaskContextArgs): AdoFlowCommandSpec {
+    const args = appendCommonArgs(
+      ['task-context', '--task-id', String(request.taskId)],
+      request
+    );
+    if (request.specFile) args.push('--spec-file', request.specFile);
+    if (typeof request.maxSuggestedTasks === 'number') {
+      args.push('--max-suggested-tasks', String(request.maxSuggestedTasks));
+    }
+    return { command: 'task-context', args, timeoutMs: DEFAULT_TIMEOUT_MS };
+  }
+
   buildPullRequestSpec(request: AdoFlowPullRequestArgs): AdoFlowCommandSpec {
     const args = appendCommonArgs(['pr'], request);
     if (typeof request.prId === 'number') args.push('--pr-id', String(request.prId));
@@ -143,6 +157,12 @@ export class AdoFlowService {
 
   async taskLock(args: AdoFlowTaskLockArgs): Promise<AdoFlowCommandResponse<AdoFlowTaskLockResult>> {
     return this.invokeSpec<AdoFlowTaskLockResult>(this.buildTaskLockSpec(args));
+  }
+
+  async taskContext(
+    args: AdoFlowTaskContextArgs
+  ): Promise<AdoFlowCommandResponse<AdoFlowTaskContextResult>> {
+    return this.invokeSpec<AdoFlowTaskContextResult>(this.buildTaskContextSpec(args));
   }
 
   async pullRequest(

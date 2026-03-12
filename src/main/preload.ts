@@ -260,6 +260,24 @@ contextBridge.exposeInMainWorld('electronAPI', {
   }) => ipcRenderer.invoke('worktree:claimReserveAndSaveTask', args),
   worktreeRemoveReserve: (args: { projectId: string; projectPath?: string; isRemote?: boolean }) =>
     ipcRenderer.invoke('worktree:removeReserve', args),
+  cmpPickupTask: (args: {
+    org: string;
+    project: string;
+    patFile?: string | null;
+    patFileKey?: string | null;
+    patFileIndex?: number | null;
+    projectPath: string;
+    taskId: number;
+    agentId: string;
+    policyPromptPath?: string | null;
+    targetBranch?: string | null;
+    branchType?: string | null;
+    additionalInstructions?: string | null;
+    validationExpectations?: string[] | null;
+    inProgressState?: string | null;
+    specFile?: string | null;
+    maxSuggestedTasks?: number;
+  }) => ipcRenderer.invoke('cmp:pickupTask', args),
 
   // Lifecycle scripts
   lifecycleGetScript: (args: { projectPath: string; phase: 'setup' | 'run' | 'teardown' }) =>
@@ -924,6 +942,24 @@ export interface ElectronAPI {
   worktreeRemoveReserve: (args: {
     projectId: string;
   }) => Promise<{ success: boolean; error?: string }>;
+  cmpPickupTask: (args: {
+    org: string;
+    project: string;
+    patFile?: string | null;
+    patFileKey?: string | null;
+    patFileIndex?: number | null;
+    projectPath: string;
+    taskId: number;
+    agentId: string;
+    policyPromptPath?: string | null;
+    targetBranch?: string | null;
+    branchType?: string | null;
+    additionalInstructions?: string | null;
+    validationExpectations?: string[] | null;
+    inProgressState?: string | null;
+    specFile?: string | null;
+    maxSuggestedTasks?: number;
+  }) => Promise<{ success: boolean; bootstrap?: any; error?: string }>;
 
   // Lifecycle scripts
   lifecycleGetScript: (args: {
