@@ -4,6 +4,7 @@ import type { AgentEvent } from '../../shared/agentEvents';
 import type { AutoMergeRequest } from '../lib/prStatus';
 import type { DiffPayload } from '../../shared/diff/types';
 import type { GitIndexUpdateArgs } from '../../shared/git/types';
+import type { CmpTaskNamingInput } from '../../shared/task/cmpNaming';
 
 type ProjectSettingsPayload = {
   projectId: string;
@@ -165,6 +166,7 @@ declare global {
         taskName: string;
         projectId: string;
         baseRef?: string;
+        cmpNaming?: CmpTaskNamingInput;
       }) => Promise<{ success: boolean; worktree?: any; error?: string }>;
       worktreeList: (args: {
         projectPath: string;
@@ -241,6 +243,24 @@ declare global {
         projectPath?: string;
         isRemote?: boolean;
       }) => Promise<{ success: boolean; error?: string }>;
+      cmpPickupTask: (args: {
+        org: string;
+        project: string;
+        patFile?: string | null;
+        patFileKey?: string | null;
+        patFileIndex?: number | null;
+        projectPath: string;
+        taskId: number;
+        agentId: string;
+        policyPromptPath?: string | null;
+        targetBranch?: string | null;
+        branchType?: string | null;
+        additionalInstructions?: string | null;
+        validationExpectations?: string[] | null;
+        inProgressState?: string | null;
+        specFile?: string | null;
+        maxSuggestedTasks?: number;
+      }) => Promise<{ success: boolean; bootstrap?: any; error?: string }>;
 
       // Lifecycle scripts
       lifecycleGetScript: (args: {
@@ -1330,6 +1350,7 @@ export interface ElectronAPI {
     taskName: string;
     projectId: string;
     baseRef?: string;
+    cmpNaming?: CmpTaskNamingInput;
   }) => Promise<{ success: boolean; worktree?: any; error?: string }>;
   worktreeList: (args: {
     projectPath: string;
@@ -1402,6 +1423,24 @@ export interface ElectronAPI {
     projectPath?: string;
     isRemote?: boolean;
   }) => Promise<{ success: boolean; error?: string }>;
+  cmpPickupTask: (args: {
+    org: string;
+    project: string;
+    patFile?: string | null;
+    patFileKey?: string | null;
+    patFileIndex?: number | null;
+    projectPath: string;
+    taskId: number;
+    agentId: string;
+    policyPromptPath?: string | null;
+    targetBranch?: string | null;
+    branchType?: string | null;
+    additionalInstructions?: string | null;
+    validationExpectations?: string[] | null;
+    inProgressState?: string | null;
+    specFile?: string | null;
+    maxSuggestedTasks?: number;
+  }) => Promise<{ success: boolean; bootstrap?: any; error?: string }>;
 
   // Lifecycle scripts
   lifecycleGetScript: (args: {

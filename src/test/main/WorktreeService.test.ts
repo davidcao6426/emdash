@@ -308,6 +308,7 @@ describe('WorktreeService', () => {
   describe('createWorktree', () => {
     let tempDir: string;
     let mainRepo: string;
+    let service: Awaited<typeof import('../../main/services/WorktreeService')>['worktreeService'];
 
     beforeEach(async () => {
       tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'worktree-tracking-test-'));
@@ -334,6 +335,10 @@ describe('WorktreeService', () => {
         stdio: 'pipe',
       });
       execSync('git push -u origin main', { cwd: mainRepo, stdio: 'pipe' });
+
+      vi.resetModules();
+      const mod = await import('../../main/services/WorktreeService');
+      service = mod.worktreeService;
     });
 
     afterEach(() => {
@@ -395,6 +400,23 @@ describe('WorktreeService', () => {
       }).trim();
 
       expect(upstream).toBe(`origin/${branchName}`);
+    });
+
+    it('should honor CMP branch and worktree naming overrides', async () => {
+      const worktree = await service.createWorktree(mainRepo, 'ignored task name', 'project-1', undefined, {
+        cmpNaming: {
+          branchType: 'feature',
+          workItemId: 70,
+          shortName: 'CMP branch worktree naming',
+          repoName: 'emdash',
+        },
+      });
+
+      expect(worktree.branch).toBe('feature/70-cmp-branch-worktree-naming');
+      expect(worktree.path).toBe(
+        path.resolve(tempDir, '_worktrees', 'emdash', 'feature', '70-cmp-branch-worktree-naming')
+      );
+      expect(fs.existsSync(worktree.path)).toBe(true);
     });
   });
 });

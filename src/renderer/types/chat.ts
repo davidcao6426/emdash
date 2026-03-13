@@ -5,6 +5,7 @@ import { type JiraIssueSummary } from './jira';
 import { type PlainThreadSummary } from './plain';
 import { type GitLabIssueSummary } from './gitlab';
 import { type ForgejoIssueSummary } from './forgejo';
+import type { CmpNamingMetadata } from '@shared/task/cmpNaming';
 
 /** Per-agent run configuration for task creation */
 export interface AgentRun {
@@ -37,6 +38,8 @@ export interface TaskMetadata {
   prNumber?: number | null;
   /** PR title when this task is a PR review task */
   prTitle?: string | null;
+  /** CMP metadata for Azure-backed task orchestration */
+  cmp?: CmpNamingMetadata | null;
   // When present, this task is a multi-agent task orchestrating multiple worktrees
   multiAgent?: {
     enabled: boolean;

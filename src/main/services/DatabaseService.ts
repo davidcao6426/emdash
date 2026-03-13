@@ -897,9 +897,13 @@ export class DatabaseService {
     };
   }
 
-  private parseTaskMetadata(serialized: string, taskId: string): any {
+  private parseTaskMetadata(serialized: string, taskId: string): Task['metadata'] {
     try {
-      return JSON.parse(serialized);
+      const parsed = JSON.parse(serialized);
+      if (!parsed || typeof parsed !== 'object') {
+        return null;
+      }
+      return parsed as Task['metadata'];
     } catch (error) {
       console.warn(`Failed to parse task metadata for ${taskId}`, error);
       return null;
